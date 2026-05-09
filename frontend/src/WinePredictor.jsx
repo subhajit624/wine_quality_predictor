@@ -1,4 +1,3 @@
-// WinePredictor.jsx
 import { useState } from "react";
 
 const fields = [
@@ -31,12 +30,11 @@ export default function WinePredictor() {
     setError("");
     setResult(null);
 
-    // Convert all strings to floats before sending
+  
     const payload = Object.fromEntries(
       Object.entries(form).map(([k, v]) => [k, parseFloat(v)])
     );
 
-    // Validate: no NaN values
     if (Object.values(payload).some(isNaN)) {
       setError("Please fill in all fields with valid numbers.");
       return;
@@ -44,7 +42,7 @@ export default function WinePredictor() {
 
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/predict", {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND}/predict`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -99,7 +97,6 @@ export default function WinePredictor() {
             <p className="text-gray-400 text-sm mb-1">Predicted Quality</p>
             <p className="text-5xl font-bold text-indigo-300">{result.quality}</p>
             <p className="text-2xl mt-2">{result.stars}</p>
-            <p className="text-gray-500 text-xs mt-2">Raw class (0–5): {result.predicted_class}</p>
           </div>
         )}
       </div>
