@@ -1,4 +1,6 @@
-# main.py
+from dotenv import load_dotenv
+load_dotenv()
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -9,15 +11,13 @@ import joblib
 
 app = FastAPI()
 
-# Allow React (localhost:5173) to call this API
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# ─── Model definition (same as training) ──────────────────
 class MySimpleNN(nn.Module):
     def __init__(self, num_features):
         super().__init__()
@@ -30,7 +30,7 @@ class MySimpleNN(nn.Module):
     def forward(self, x):
         return self.network(x)
 
-# ─── Load model + scaler at startup (once, not per request) ─
+
 checkpoint = torch.load('wine_model.pth', map_location='cpu')
 model = MySimpleNN(num_features=checkpoint['num_features'])
 model.load_state_dict(checkpoint['model_state_dict'])
@@ -38,7 +38,7 @@ model.eval()
 
 scaler = joblib.load('scaler.pkl')
 
-# ─── Input schema ─────────────────────────────────────────
+
 class WineInput(BaseModel):
     fixed_acidity: float
     volatile_acidity: float
@@ -52,7 +52,8 @@ class WineInput(BaseModel):
     sulphates: float
     alcohol: float
 
-# ─── Predict endpoint ─────────────────────────────────────
+
+
 @app.post("/predict")
 def predict(wine: WineInput):
     raw = np.array([[
@@ -78,4 +79,4 @@ def predict(wine: WineInput):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", 8000)))
